@@ -1,0 +1,67 @@
+# =============================================================================
+# configs/semgrep.yml
+# Custom Semgrep ruleset for the DevSecOps Security Pipeline.
+# These rules complement the official "p/security-audit" and "p/python"
+# registry rulesets (loaded separately in scripts/sast.sh) with a few
+# project-specific checks.
+# =============================================================================
+
+rules:
+  - id: flask-debug-mode-enabled
+    languages: [python]
+    severity: ERROR
+    message: >
+      Flask app.run() called with debug=True. Debug mode exposes the
+      Werkzeug interactive debugger, which allows remote code execution
+      if reachable in production.
+    patterns:
+      - pattern: $APP.run(..., debug=True, ...)
+    metadata:
+      category: security
+      cwe: "CWE-489: Active Debug Code"
+      owasp: "A05:2021 - Security Misconfiguration"
+
+  - id: hardcoded-secret-assignment
+    languages: [python]
+    severity: ERROR
+    message: >
+      Possible hardcoded secret/credential assignment detected. Secrets
+      must be sourced from environment variables or a secrets manager,
+      never committed to source code.
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = "..."
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i)(password|secret|token|api_key|apikey|private_key)
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+
+  - id: flask-bind-all-interfaces
+    languages: [python]
+    severity: WARNING
+    message: >
+      Binding to 0.0.0.0 exposes the service on all network interfaces.
+      This is expected inside a container but should be reviewed for
+      bare-metal/VM deployments to avoid unintended external exposure.
+    patterns:
+      - pattern: $APP.run(host="0.0.0.0", ...)
+    metadata:
+      category: security
+      cwe: "CWE-200: Exposure of Sensitive Information"
+
+  - id: subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: >
+      subprocess call with shell=True can lead to shell injection if any
+      part of the command incorporates untrusted input. Prefer passing a
+      list of arguments with shell=False (the default).
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+      owasp: "A03:2021 - Injection"

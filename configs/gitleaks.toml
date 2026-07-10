@@ -1,0 +1,43 @@
+# =============================================================================
+# configs/gitleaks.toml
+# Gitleaks configuration for secret detection.
+# Extends the default Gitleaks ruleset with project-specific allowlists
+# to reduce false positives (e.g. test fixtures, documentation examples).
+# =============================================================================
+
+title = "DevSecOps Security Pipeline - Gitleaks Config"
+
+[extend]
+# Inherit Gitleaks' comprehensive default ruleset (AWS keys, GitHub tokens,
+# private keys, generic API keys, Slack tokens, etc.) and add to it below.
+useDefault = true
+
+# ---- Additional custom rules ----
+
+[[rules]]
+id = "generic-api-key-assignment"
+description = "Generic API key or token assigned directly in source code"
+regex = '''(?i)(api[_-]?key|access[_-]?token|secret[_-]?key)\s*[:=]\s*['"][a-zA-Z0-9_\-]{16,}['"]'''
+tags = ["key", "generic"]
+
+[[rules]]
+id = "private-key-block"
+description = "PEM-formatted private key block committed to source"
+regex = '''-----BEGIN (RSA|EC|OPENSSH|DSA|PGP) PRIVATE KEY-----'''
+tags = ["key", "private-key"]
+
+# ---- Allowlist: reduce false positives ----
+[allowlist]
+description = "Global allowlist for known-safe patterns"
+paths = [
+  '''(?i)\.git/''',
+  '''(?i)reports/''',
+  '''(?i)test[s]?/fixtures/''',
+]
+
+regexes = [
+  # Example/placeholder values commonly used in documentation.
+  '''(?i)example[_-]?api[_-]?key''',
+  '''(?i)your[_-]?secret[_-]?here''',
+  '''(?i)changeme''',
+]

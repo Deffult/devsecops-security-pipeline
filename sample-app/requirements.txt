@@ -1,0 +1,5 @@
+# Pinned versions for reproducible, security-scannable builds.
+# Keep these pinned so Trivy/pip-audit style scans produce deterministic results.
+Flask==3.0.3
+gunicorn==22.0.0
+Werkzeug==3.0.3

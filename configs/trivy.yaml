@@ -1,0 +1,41 @@
+# =============================================================================
+# configs/trivy.yaml
+# Shared Trivy configuration used by dependency_scan.sh and
+# container_scan.sh so both scan stages apply identical policy.
+# Reference: https://aquasecurity.github.io/trivy/latest/docs/references/configuration/config-file/
+# =============================================================================
+
+# Only report vulnerabilities that actually have a fix available upstream,
+# reducing noise from issues nothing can currently remediate.
+# Set to false to see the full (larger) picture including unfixed CVEs.
+ignore-unfixed: false
+
+# Severities to report. We include everything so reports are complete;
+# the security_gate.sh script is what actually enforces failure thresholds.
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+  - LOW
+  - UNKNOWN
+
+# Vulnerability + secret + misconfiguration scanners.
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+
+# Timeout guard so CI never hangs indefinitely on a slow scan.
+timeout: 10m
+
+# Exit code returned by `trivy image`/`trivy fs` when matching severities
+# are found. We keep this at 0 here and let security_gate.sh make the
+# pass/fail decision centrally based on parsed JSON output.
+exit-code: 0
+
+# Skip common non-essential directories to speed up filesystem scans.
+skip-dirs:
+  - reports
+  - .git
+  - assets
