@@ -1,5 +1,5 @@
 <div align="center">
-# 💻 Author
+ Author
 
 Hi, I'm **Deffult**, an Offensive Security Researcher focused on building practical security solutions and researching modern attack surfaces.
 
