@@ -133,7 +133,7 @@ devsecops-security-pipeline/
 ### Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/devsecops-security-pipeline.git
+git clone https://github.com/Deffult/devsecops-security-pipeline.git
 cd devsecops-security-pipeline
 ```
 
